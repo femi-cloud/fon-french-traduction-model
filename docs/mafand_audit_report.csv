@@ -1,0 +1,4 @@
+﻿Split,Total,Missing FR,Missing FON,Empty FR,Empty FON,Duplicate pairs,Non-string FR,Non-string FON
+train,2637,0,0,0,0,0,0,0
+validation,1227,0,0,0,0,0,0,0
+test,1579,0,0,0,0,0,0,0

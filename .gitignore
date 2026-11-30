@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# Poids des modèles (trop lourds pour GitHub, voir README)
+models/*.pt
+models/*.bin
+models/*.safetensors
+*.zip
+
+# Sorties générées
+results/
+flagged/
+.gradio/
+
+# Système
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
