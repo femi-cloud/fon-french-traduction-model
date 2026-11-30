@@ -102,15 +102,3 @@ Les notebooks retracent le travail de chaque étape. Ils ont été écrits avant
 ## Données et licence
 
 Le corpus provient de [MAFAND-MT](https://github.com/masakhane-io/lafand-mt) (Adelani et al., 2022, *A Few Thousand Translations Go a Long Way!*, NAACL). Les données restent soumises à la licence de leurs auteurs.
-
-## Équipe
-
-| Étape | Membre |
-|---|---|
-| Chargement des données | Forlène |
-| Nettoyage et prétraitement | Canisius |
-| Tokenisation et découpage | Félicité |
-| Modèle BiLSTM + attention | Ken |
-| Entraînement | à compléter |
-| Inférence et décodage | à compléter |
-| Interface | à compléter |
