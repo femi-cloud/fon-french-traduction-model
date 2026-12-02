@@ -1,4 +1,5 @@
 # Traduction automatique fon -> français
+# Traduction automatique fon -> français
 
 Projet de hackathon en traitement automatique du langage naturel : un modèle de traduction du **fon** (langue parlée principalement au Bénin) vers le **français**, avec une interface web Gradio.
 
