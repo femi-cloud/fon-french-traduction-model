@@ -11,6 +11,7 @@ venv/
 models/*.pt
 models/*.bin
 models/*.safetensors
+models/nllb-fon-fr/
 *.zip
 
 # Sorties générées
@@ -23,3 +24,5 @@ flagged/
 Thumbs.db
 .vscode/
 .idea/
+
+data

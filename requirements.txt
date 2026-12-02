@@ -1,5 +1,6 @@
 torch>=2.2
 sentencepiece>=0.2
+transformers>=5.0     # NLLB : le modèle affiné a été enregistré avec transformers 5
 sacrebleu>=2.4
 pandas>=2.0
 numpy>=1.26

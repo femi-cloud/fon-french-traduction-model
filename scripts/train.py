@@ -1,3 +1,4 @@
+import argparse
 import os
 import sys
 import time
@@ -79,8 +80,27 @@ def evaluate(model, loader, criterion, tok, cfg, device):
     return total_loss / len(loader), val_chrf
 
 
+def parse_args():
+    p = argparse.ArgumentParser(description="Entraîne le Seq2Seq BiLSTM + attention fon -> français.")
+    p.add_argument("--train", default=f"{ROOT}/data/splits/train_split.csv")
+    p.add_argument("--dev", default=f"{ROOT}/data/splits/dev_split.csv")
+    p.add_argument("--tokenizer-dir", default=f"{ROOT}/tokenizer")
+    p.add_argument("--out-dir", default=f"{ROOT}/models", help="dossier où écrire best.pt et last_checkpoint.pt")
+    p.add_argument("--epochs", type=int, default=30)
+    p.add_argument("--patience", type=int, default=8)
+    p.add_argument("--batch-size", type=int, default=32)
+    p.add_argument("--emb-dim", type=int, default=256)
+    p.add_argument("--hid-dim", type=int, default=512)
+    p.add_argument("--n-layers", type=int, default=2)
+    p.add_argument("--dropout", type=float, default=0.1)
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--seed", type=int, default=42)
+    return p.parse_args()
+
+
 def main():
-    SEED = 42
+    args = parse_args()
+    SEED = args.seed
     random.seed(SEED)
     torch.manual_seed(SEED)
     if torch.cuda.is_available():
@@ -89,12 +109,12 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Device :", device)
 
-    TRAIN_CSV = f"{ROOT}/data/splits/train_split.csv"
-    VAL_CSV = f"{ROOT}/data/splits/dev_split.csv"
-    FON_MODEL = f"{ROOT}/tokenizer/fon.model"
-    FR_MODEL = f"{ROOT}/tokenizer/fr.model"
+    TRAIN_CSV = args.train
+    VAL_CSV = args.dev
+    FON_MODEL = os.path.join(args.tokenizer_dir, "fon.model")
+    FR_MODEL = os.path.join(args.tokenizer_dir, "fr.model")
 
-    BATCH_SIZE = 32
+    BATCH_SIZE = args.batch_size
     MAX_LEN = 60
 
     train_loader = get_loader(TRAIN_CSV, FON_MODEL, FR_MODEL, taille_batch=BATCH_SIZE, direction="fon-fr", melange=True, max_len=MAX_LEN)
@@ -105,27 +125,27 @@ def main():
     cfg = build_cfg(
         FON_MODEL,
         FR_MODEL,
-        emb_dim=256,
-        hid_dim=512,
-        n_layers=2,
-        dropout=0.1,
+        emb_dim=args.emb_dim,
+        hid_dim=args.hid_dim,
+        n_layers=args.n_layers,
+        dropout=args.dropout,
         tie_weights=False,
-        lr=1e-3,
+        lr=args.lr,
         clip=1.0,
         label_smoothing=0.1,
         tf_start=1.0,
         tf_end=0.7,
-        num_epochs=30,
-        patience=8
+        num_epochs=args.epochs,
+        patience=args.patience
     )
 
     model = Seq2Seq(cfg).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg["lr"])
     criterion = nn.CrossEntropyLoss(ignore_index=cfg["pad_id"], label_smoothing=cfg["label_smoothing"])
 
-    os.makedirs(f"{ROOT}/models", exist_ok=True)
-    best_path = f"{ROOT}/models/best.pt"
-    last_path = f"{ROOT}/models/last_checkpoint.pt"
+    os.makedirs(args.out_dir, exist_ok=True)
+    best_path = os.path.join(args.out_dir, "best.pt")
+    last_path = os.path.join(args.out_dir, "last_checkpoint.pt")
 
     start_epoch = 0
     best_chrf = -1.0
@@ -162,10 +182,11 @@ def main():
         if val_chrf > best_chrf:
             best_chrf = val_chrf
             patience_counter = 0
+            # best.pt sert à l'inférence : on n'y garde pas l'état d'Adam (2/3 de la taille du fichier).
+            # La reprise d'entraînement passe par last_checkpoint.pt.
             torch.save({
                 "cfg": cfg,
                 "model": model.state_dict(),
-                "optimizer": optimizer.state_dict(),
                 "epoch": epoch,
                 "best_chrf": best_chrf,
                 "history": history

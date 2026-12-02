@@ -46,7 +46,7 @@ def translate(text: str, direction: str = "fon2fr") -> str
 
 ## Fonctionnement
 
-1. Tokenisation de la source avec `fon.model` (sans `<s>` ni `</s>`, comme à l'entraînement).
+1. Tokenisation de la source avec `fon.model`, suivie de `<eos>` comme dans `src/data.py` à l'entraînement (option `add_src_eos` de `Translator`). Mesuré sur le test (538 phrases) : sans `<eos>`, BLEU 3,45 / 3,32 (glouton / beam) ; avec, 3,42 / 3,27. L'écart est négligeable, mais l'ajout reproduit les conditions d'entraînement.
 2. `model.encode(src, src_lens)` retourne `(enc_out, mask, state)`.
 3. Beam search : à chaque pas, `model.decoder.step(token, state, enc_out, mask)` donne les logits de chaque hypothèse, convertis en log-probabilités. On garde les `beam_size` meilleures hypothèses non terminées, et on réordonne les états `(h, c)` sur la dimension 1 avec `index_select`.
 4. Une hypothèse qui produit `<eos>` est mise de côté si elle fait partie des `beam_size` meilleurs candidats du pas.
